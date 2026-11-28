@@ -1,0 +1,15 @@
+.auth-page { min-height: 70vh; display: grid; place-items: center; padding: 48px 20px; }
+.auth-card { width: min(100%, 460px); padding: 36px; border: 1px solid #dce6e8; border-radius: 22px; background: #fff; box-shadow: 0 18px 48px #18324712; }
+.eyebrow { color: #087b83; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+h1 { margin: 12px 0 8px; color: #183247; font-size: 2rem; }
+.auth-card > p { color: #61727e; margin: 0 0 26px; }
+form { display: grid; gap: 10px; }
+label { margin-top: 8px; color: #263b49; font-weight: 600; }
+input { width: 100%; min-height: 46px; border: 1px solid #c9d5db; border-radius: 10px; padding: 10px 12px; font: inherit; }
+input:focus { outline: 3px solid #087b8333; border-color: #087b83; }
+.btn-primary { min-height: 46px; margin-top: 12px; }
+.text-button { display: block; margin: 20px auto 14px; border: 0; background: none; color: #087b83; font: inherit; font-weight: 700; cursor: pointer; }
+small { display: block; color: #71808a; line-height: 1.5; text-align: center; }
+.form-error { color: #a51f35; margin: 8px 0 0; }
+.form-success { color: #18714a; margin: 8px 0 0; }
+@media (max-width: 520px) { .auth-card { padding: 26px 20px; } h1 { font-size: 1.7rem; } }

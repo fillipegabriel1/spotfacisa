@@ -1,0 +1,20 @@
+<main class="profile-page">
+  <header class="page-heading"><span class="eyebrow">SUA IDENTIDADE</span><h1>Meu perfil</h1><p>Escolha quais informações você quer compartilhar com a comunidade.</p></header>
+  @if (erro) { <p class="notice error" role="alert">{{ erro }} <a routerLink="/entrar">Entrar</a></p> }
+  @if (sucesso) { <p class="notice success" role="status">{{ sucesso }}</p> }
+  <form (ngSubmit)="salvar()" #profileForm="ngForm" class="profile-card">
+    <label>Nome de exibição<input name="displayName" [(ngModel)]="profile.displayName" required minlength="2" maxlength="80"></label>
+    <p class="privacy-intro">Os campos opcionais começam privados. Você pode compartilhá-los com a comunidade ou torná-los públicos.</p>
+    @for (field of fields; track field.key) {
+      <div class="profile-field">
+        <label [for]="field.key">{{ field.label }}<input [id]="field.key" [name]="field.key" [(ngModel)]="profile[field.key]" maxlength="500"></label>
+        <label class="visibility-label" [for]="field.key + '-visibility'">Visibilidade
+          <select [id]="field.key + '-visibility'" [name]="field.key + '-visibility'" [(ngModel)]="profile.visibility[field.key]">
+            <option value="PRIVATE">Somente eu</option><option value="COMMUNITY">Comunidade</option><option value="PUBLIC">Público</option>
+          </select>
+        </label>
+      </div>
+    }
+    <button class="btn-primary" type="submit" [disabled]="profileForm.invalid || carregando">{{ carregando ? 'Salvando…' : 'Salvar perfil' }}</button>
+  </form>
+</main>

@@ -1,0 +1,28 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="auth-title">
+    <span class="eyebrow">COMUNIDADE UNIFACISA</span>
+    <h1 id="auth-title">{{ criandoConta ? 'Crie sua conta' : 'Entre no Spotfacisa' }}</h1>
+    <p>Conecte interesses, estudo e conhecimento do campus.</p>
+
+    <form (ngSubmit)="enviar()" #authForm="ngForm">
+      @if (criandoConta) {
+        <label for="displayName">Nome de exibição</label>
+        <input id="displayName" name="displayName" [(ngModel)]="displayName" required minlength="2" maxlength="80" autocomplete="name">
+      }
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" required email maxlength="160" autocomplete="email">
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" required [minlength]="criandoConta ? 10 : 1" maxlength="72" [autocomplete]="criandoConta ? 'new-password' : 'current-password'">
+      @if (erro) { <p class="form-error" role="alert">{{ erro }}</p> }
+      @if (mensagem) { <p class="form-success" role="status">{{ mensagem }}</p> }
+      <button class="btn-primary" type="submit" [disabled]="authForm.invalid || carregando">
+        {{ carregando ? 'Aguarde…' : (criandoConta ? 'Criar conta' : 'Entrar') }}
+      </button>
+    </form>
+
+    <button class="text-button" type="button" (click)="alternarModo()">
+      {{ criandoConta ? 'Já tenho uma conta' : 'Criar uma conta' }}
+    </button>
+    <small>A senha é usada apenas para autenticação e não é exibida no perfil.</small>
+  </section>
+</main>

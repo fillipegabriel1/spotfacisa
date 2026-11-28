@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { Artista } from '../models/artista';
 import { Musica } from '../models/musica';
+import { CampusEvent, Playlist, PlaylistTrack, ProfileVisibility, StudentProfile, StudySession } from '../models/comunidade';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +12,7 @@ import { Musica } from '../models/musica';
 export class Api {
 
   private apiUrl = 'http://localhost:8080';
+  private v1Url = `${this.apiUrl}/api/v1`;
 
   constructor(private http: HttpClient) {}
 
@@ -82,5 +84,57 @@ export class Api {
     return this.http.delete<void>(
       `${this.apiUrl}/musicas/${id}`
     );
+  }
+
+  listarStudySessions(): Observable<StudySession[]> {
+    return this.http.get<StudySession[]>(`${this.v1Url}/study-sessions`);
+  }
+
+  criarStudySession(session: Omit<StudySession, 'id' | 'participantCount' | 'status' | 'isParticipant' | 'isCreator'>): Observable<StudySession> {
+    return this.http.post<StudySession>(`${this.v1Url}/study-sessions`, session);
+  }
+
+  participarStudySession(id: string): Observable<StudySession> {
+    return this.http.post<StudySession>(`${this.v1Url}/study-sessions/${id}/participants/me`, {});
+  }
+
+  sairStudySession(id: string): Observable<StudySession> {
+    return this.http.delete<StudySession>(`${this.v1Url}/study-sessions/${id}/participants/me`);
+  }
+
+  cancelarStudySession(id: string): Observable<StudySession> {
+    return this.http.delete<StudySession>(`${this.v1Url}/study-sessions/${id}`);
+  }
+
+  listarPlaylists(): Observable<Playlist[]> {
+    return this.http.get<Playlist[]>(`${this.v1Url}/playlists`);
+  }
+
+  criarPlaylist(playlist: Pick<Playlist, 'title' | 'context' | 'description' | 'visibility'>): Observable<Playlist> {
+    return this.http.post<Playlist>(`${this.v1Url}/playlists`, playlist);
+  }
+
+  adicionarFaixa(id: string, track: PlaylistTrack): Observable<Playlist> {
+    return this.http.post<Playlist>(`${this.v1Url}/playlists/${id}/tracks`, track);
+  }
+
+  listarEventos(): Observable<CampusEvent[]> {
+    return this.http.get<CampusEvent[]>(`${this.v1Url}/events`);
+  }
+
+  criarEvento(event: Omit<CampusEvent, 'id' | 'organizerDisplayName'>): Observable<CampusEvent> {
+    return this.http.post<CampusEvent>(`${this.v1Url}/events`, event);
+  }
+
+  denunciar(targetType: string, targetId: string, reason: string, details: string): Observable<unknown> {
+    return this.http.post(`${this.v1Url}/reports`, { targetType, targetId, reason, details });
+  }
+
+  meuPerfil(): Observable<StudentProfile> {
+    return this.http.get<StudentProfile>(`${this.v1Url}/profiles/me`);
+  }
+
+  atualizarPerfil(profile: Partial<StudentProfile> & { visibility?: Record<string, ProfileVisibility> }): Observable<StudentProfile> {
+    return this.http.patch<StudentProfile>(`${this.v1Url}/profiles/me`, profile);
   }
 }
