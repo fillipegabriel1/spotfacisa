@@ -1,0 +1,43 @@
+<main class="community-page">
+  <header class="page-heading"><span class="eyebrow">MÚSICA POR CONTEXTO</span><h1>Playlists</h1><p>Compartilhe referências musicais para estudar, ler ou fazer uma pausa. As faixas são links externos.</p></header>
+
+  <section class="community-panel">
+    <h2>Criar playlist contextual</h2>
+    <form (ngSubmit)="criar()" #playlistForm="ngForm" class="community-form">
+      <label>Título<input name="title" [(ngModel)]="title" required maxlength="120"></label>
+      <label>Contexto<select name="context" [(ngModel)]="context"><option value="FOCUS">Foco</option><option value="READING">Leitura</option><option value="REVIEW">Revisão</option><option value="BREAK">Intervalo</option><option value="EVENT">Evento</option></select></label>
+      <label>Descrição<textarea name="description" [(ngModel)]="description" maxlength="1000" rows="2"></textarea></label>
+      <label>Visibilidade<select name="visibility" [(ngModel)]="visibility"><option value="PRIVATE">Privada</option><option value="COMMUNITY">Comunidade</option><option value="PUBLIC">Pública</option></select></label>
+      <button class="btn-primary" type="submit" [disabled]="playlistForm.invalid">Criar playlist</button>
+    </form>
+  </section>
+
+  @if (erro) { <p class="notice error" role="alert">{{ erro }}</p> }
+  @if (sucesso) { <p class="notice success" role="status">{{ sucesso }}</p> }
+
+  <section class="playlist-section"><h2>Listas visíveis</h2>
+    @if (playlists.length === 0) { <div class="empty-state"><p>Ainda não há playlists públicas para mostrar. Entre para ver as suas.</p></div> }
+    <div class="playlist-grid">
+      @for (playlist of playlists; track playlist.id) {
+        <article class="playlist-card">
+          <span class="eyebrow">{{ playlist.context }} · {{ playlist.visibility }}</span>
+          <h3>{{ playlist.title }}</h3><p>{{ playlist.description }}</p>
+          <ul>@for (track of playlist.tracks; track track.externalUrl) { <li><a [href]="track.externalUrl" target="_blank" rel="noopener noreferrer">{{ track.title }}{{ track.artist ? ' - ' + track.artist : '' }}</a></li> }</ul>
+          @if (auth.user()) { <button class="btn-secondary" type="button" (click)="selecionar(playlist)">Adicionar link</button> }
+        </article>
+      }
+    </div>
+  </section>
+
+  @if (selected) {
+    <section class="community-panel track-panel"><h2>Adicionar link em “{{ selected.title }}”</h2>
+      <form (ngSubmit)="adicionarFaixa()" #trackForm="ngForm" class="community-form">
+        <label>Nome da faixa<input name="trackTitle" [(ngModel)]="trackTitle" required maxlength="160"></label>
+        <label>Artista<input name="trackArtist" [(ngModel)]="trackArtist" maxlength="160"></label>
+        <label>Serviço<input name="provider" [(ngModel)]="provider" maxlength="80" placeholder="Spotify, YouTube…"></label>
+        <label>Link HTTPS<input name="externalUrl" type="url" [(ngModel)]="externalUrl" required maxlength="1000" placeholder="https://…"></label>
+        <button class="btn-primary" type="submit" [disabled]="trackForm.invalid">Adicionar</button>
+      </form>
+    </section>
+  }
+</main>

@@ -1,0 +1,38 @@
+<main class="community-page">
+  <header class="page-heading"><span class="eyebrow">VIDA NO CAMPUS</span><h1>Radar do Campus</h1><p>Descubra encontros, atividades culturais e eventos acadêmicos da comunidade.</p></header>
+
+  @if (auth.user()) {
+    <section class="community-panel"><h2>Publicar evento</h2>
+      <form (ngSubmit)="criar()" #eventForm="ngForm" class="community-form">
+        <label>Título<input name="title" [(ngModel)]="title" required maxlength="160"></label>
+        <label>Data e horário<input name="startsAt" type="datetime-local" [(ngModel)]="startsAt" required></label>
+        <label>Local<input name="location" [(ngModel)]="location" required maxlength="240"></label>
+        <label>Visibilidade<select name="visibility" [(ngModel)]="visibility"><option value="COMMUNITY">Comunidade</option><option value="PUBLIC">Público</option></select></label>
+        <label>Descrição<textarea name="description" [(ngModel)]="description" maxlength="1500" rows="2"></textarea></label>
+        <label>Orientações<textarea name="rules" [(ngModel)]="rules" maxlength="1000" rows="2"></textarea></label>
+        <button class="btn-primary" type="submit" [disabled]="eventForm.invalid">Publicar evento</button>
+      </form>
+    </section>
+  }
+  @if (erro) { <p class="notice error" role="alert">{{ erro }}</p> }
+  @if (sucesso) { <p class="notice success" role="status">{{ sucesso }}</p> }
+
+  <section class="event-section"><h2>Próximos eventos</h2>
+    @if (events.length === 0) { <div class="empty-state"><p>Nenhum evento publicado no momento.</p></div> }
+    <div class="event-grid">
+      @for (event of events; track event.id) {
+        <article class="event-card"><span class="eyebrow">{{ formatarData(event.startsAt) }}</span><h3>{{ event.title }}</h3><p>{{ event.description }}</p><dl><div><dt>Local</dt><dd>{{ event.location }}</dd></div>@if (event.organizerDisplayName) { <div><dt>Organização</dt><dd>{{ event.organizerDisplayName }}</dd></div> }</dl>
+          @if (auth.user()) { <button class="btn-secondary" type="button" (click)="selecionarDenuncia(event)">Denunciar</button> }
+        </article>
+      }
+    </div>
+  </section>
+
+  @if (targetId) {
+    <section class="community-panel report-panel"><h2>Denunciar evento</h2><form (ngSubmit)="denunciar()" #reportForm="ngForm" class="community-form">
+      <label>Motivo<select name="reason" [(ngModel)]="reason"><option value="COPYRIGHT">Direitos autorais</option><option value="PRIVACY">Privacidade</option><option value="HARASSMENT">Assédio</option><option value="SPAM">Spam</option><option value="HARMFUL">Conteúdo nocivo</option><option value="OTHER">Outro</option></select></label>
+      <label>Detalhes<textarea name="details" [(ngModel)]="details" maxlength="1000" rows="3"></textarea></label>
+      <button class="btn-primary" type="submit" [disabled]="reportForm.invalid">Enviar denúncia</button>
+    </form><p class="privacy-note">A denúncia será revisada por uma pessoa e não remove o evento automaticamente.</p></section>
+  }
+</main>

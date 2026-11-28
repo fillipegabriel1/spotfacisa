@@ -1,65 +1,25 @@
 <header class="header">
-
   <div class="header-container">
-
-    <a
-      routerLink="/"
-      class="logo"
-    >
-      <span class="logo-icon">♪</span>
-
-      <span class="logo-text">
-        SPOT<span>FACISA</span>
-      </span>
+    <a routerLink="/" class="logo">
+      <span class="logo-icon" aria-hidden="true">♫</span>
+      <span class="logo-text">SPOT<span>FACISA</span></span>
     </a>
 
-
-    <nav class="navigation">
-
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        Início
-      </a>
-
-      <a
-        routerLink="/artistas"
-        routerLinkActive="active"
-      >
-        Artistas
-      </a>
-
-      <a
-        routerLink="/musicas"
-        routerLinkActive="active"
-      >
-        Músicas
-      </a>
-
+    <nav class="navigation" aria-label="Navegação principal">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Início</a>
+      <a routerLink="/sessoes" routerLinkActive="active">Study Sessions</a>
+      <a routerLink="/playlists" routerLinkActive="active">Playlists</a>
+      <a routerLink="/eventos" routerLinkActive="active">Radar do Campus</a>
     </nav>
 
-
     <div class="header-actions">
-
-      <div class="search">
-
-        <span>⌕</span>
-
-        <input
-          type="text"
-          placeholder="Buscar..."
-        >
-
-      </div>
-
-      <div class="profile">
-        FS
-      </div>
-
+      @if (auth.user(); as user) {
+        <span class="profile" [attr.aria-label]="'Conectado como ' + user.displayName">{{ user.displayName.slice(0, 2).toUpperCase() }}</span>
+        <a class="header-login" routerLink="/perfil">Meu perfil</a>
+        <button class="header-login" type="button" (click)="auth.logout()">Sair</button>
+      } @else {
+        <a class="header-login" routerLink="/entrar">Entrar</a>
+      }
     </div>
-
   </div>
-
 </header>
