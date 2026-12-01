@@ -1,7 +1,7 @@
 # Plano e Casos de Teste - Spotfacisa
 
 **Projeto:** Spotfacisa - Projeto Integrador 26.2  
-**Revisao:** 28/11/2026
+**Revisao:** 30/11/2026
 
 **Escopo:** fluxos existentes de artistas e musicas e incrementos prioritarios de conta/perfil, Study Sessions e Conteudo/Campus.  
 **Ambiente:** Angular + TypeScript; API Spring Boot + Java; MongoDB. Os testes automatizados devem usar doubles ou banco isolado, sem depender de credenciais reais do Atlas.
@@ -23,24 +23,24 @@ Verificar os fluxos funcionais e as regras de negocio com foco em validacao, aut
 
 | ID | Requisito/area | Cenario e passos | Resultado esperado | Tipo | Situacao inicial |
 |---|---|---|---|---|---|
-| TC-01 | Build Angular | Executar `npm run build` na pasta `spotfacisa-frontend`. | Build termina com codigo 0; avisos de tamanho ficam registrados. | Build | Passou (28/11/2026); 2 avisos de budget CSS em telas legadas |
-| TC-02 | Testes Angular | Executar `npm test -- --watch=false`. | Todos os testes automatizados passam. | Unitario | Passou: 6 arquivos, 7 testes (28/11/2026) |
+| TC-01 | Build Angular | Executar `npm run build` na pasta `spotfacisa-frontend`. | Build termina com codigo 0; avisos de tamanho ficam registrados. | Build | Passou (30/11/2026); 2 avisos de budget CSS em telas legadas |
+| TC-02 | Testes Angular | Executar `npm test -- --watch=false`. | Todos os testes automatizados passam. | Unitario | Passou: 6 arquivos, 13 testes (30/11/2026) |
 | TC-03 | CRUD artista | Criar artista valido, consultar lista/detalhe, editar e excluir. | Operacoes persistem e retornam estados HTTP apropriados. | Integracao/API | Implementado parcialmente; testar com API e Mongo isolados |
 | TC-04 | CRUD musica | Criar musica ligada a artista existente; consultar, editar e excluir. | Relacao de artista consistente; operacoes persistem. | Integracao/API | Implementado parcialmente; testar com API e Mongo isolados |
 | TC-05 | Validacao de entrada | Enviar campos obrigatorios ausentes, texto em branco e valores numericos invalidos. | API retorna 400 com erros de campo; nenhum registro invalido e persistido. | API | Parcial: cadastro invalido; demais recursos requerem ampliar cobertura |
 | TC-06 | Cadastro e autenticacao (RF01) | Registrar conta valida e autenticar com credencial correta. | Conta e criada; login HTTP Basic autenticado; hash da senha nao e devolvido. | API/seguranca | Passou em teste de integracao (28/11/2026) |
-| TC-07 | Credenciais invalidas (RF01) | Tentar login com senha incorreta e email inexistente. | Acesso recusado com resposta generica; nenhum dado que permita enumerar contas. | API/seguranca | Implementado pelo Spring Security; cenario negativo dedicado ainda pendente |
+| TC-07 | Credenciais invalidas (RF01) | Tentar login com senha incorreta e email inexistente. | Acesso recusado com resposta generica; nenhum dado que permita enumerar contas. | API/seguranca | Passou: senha incorreta e email inexistente retornam 401 (30/11/2026); igualdade detalhada do corpo nao foi assertada |
 | TC-08 | Perfil e privacidade (RF02-RF03, RB01) | Editar perfil; consultar o proprio perfil e consultar como outro usuario campos privados. | Proprietario ve seus dados; outros recebem somente campos autorizados, privados por padrao. | API/seguranca | Passou teste de privacidade padrao (28/11/2026); matriz completa de visibilidade pendente |
 | TC-09 | Afinidades (RF04, RB02) | Configurar interesses compartilhados e consultar sugestoes. | Sugestoes explicam apenas interesses compartilhados; nenhum atributo sensivel e inferido. | API | Bloqueado por funcionalidade ausente |
 | TC-10 | Criar Study Session (RF05-RF06) | Criar sessao com tema, data futura, duracao, modalidade e capacidade validos; consultar detalhes. | Sessao persiste e apresenta vagas e estado corretos. | API | Passou no teste de integracao de participacao (28/11/2026) |
-| TC-11 | Participacao e lotacao (RF07, RB03) | Entrar duas vezes na mesma sessao; tentar ultrapassar capacidade; cancelar participacao. | Duplicidade e excesso recusados atomicamente; cancelamento libera vaga. | Unidade/integracao | Passou para duplicidade e excesso; sair/liberar vaga ainda pendente |
+| TC-11 | Participacao e lotacao (RF07, RB03) | Entrar duas vezes na mesma sessao; tentar ultrapassar capacidade; cancelar participacao. | Duplicidade e excesso recusados atomicamente; cancelamento libera vaga. | Unidade/integracao | Passou: duplicidade e excesso retornam conflito; sair reduz contagem de participantes (30/11/2026). Concorrencia simultanea nao foi simulada |
 | TC-12 | Playlist com link externo (RF08-RF09, RB04) | Criar playlist contextual e adicionar referencia externa valida; tentar URL/protocolo invalido. | Playlist salva metadados e link; musica comercial nao e carregada/hospedada. | API | Passou: privacidade, HTTPS e recusa de javascript (28/11/2026) |
-| TC-13 | Radar do Campus (RF10) | Criar e consultar evento com organizador, data, local e descricao; tentar publicar sem permissao. | Evento valido aparece conforme visibilidade; usuario sem permissao recebe 403. | API | Passou: publico/comunidade e visibilidade invalida; controle de permissao adicional pendente |
+| TC-13 | Radar do Campus (RF10) | Criar e consultar evento com organizador, data, local e descricao; tentar publicar sem permissao. | Evento valido aparece conforme visibilidade; usuario sem permissao recebe 403. | API | Passou: criacao sem autenticacao retorna 401; eventos de comunidade e publicos respeitam visibilidade; visibilidade invalida retorna 400 (30/11/2026). Nao ha papeis de publicacao separados |
 | TC-14 | Denuncia (RF11, RB06) | Denunciar perfil, sessao, evento ou conteudo com motivo. | Denuncia e registrada para analise; alvo nao e removido automaticamente. | API | Passou para evento: alvo inexistente, duplicidade e registro (28/11/2026); outros alvos pendentes |
 | TC-15 | Moderacao (RF12) | Moderador analisa denuncia, registra decisao e justificativa; estudante tenta acessar fila. | Decisao fica auditavel; moderador autorizado acessa; estudante recebe 403. | API/seguranca | Passou: estudante negado e moderador registra decisao (28/11/2026) |
-| TC-16 | Bloqueio (RF13) | Bloquear outro perfil; tentar duplicar bloqueio ou bloquear a propria conta. | Interacoes previstas pela politica sao restringidas; duplicidade e auto-bloqueio recusados. | API | Passou para bloqueio de entrada em sessao (28/11/2026); negativos dedicados pendentes |
-| TC-17 | Responsividade e estados (RNF01, RF14) | Acessar fluxos em desktop/mobile e simular carregamento, sucesso, lista vazia e falha da API. | Layout utilizavel; estados e mensagens compreensiveis, sem depender do console. | UI/E2E | Pendente |
-| TC-18 | Segredos (RNF05) | Inspecionar arquivos versionados e historico com detector de segredos; conferir configuracao local. | Nenhum segredo real versionado; exemplos contem apenas placeholders. | Seguranca | Revisao manual inicial: `MONGODB_URI` e somente referencia de variavel; varredura automatizada pendente |
+| TC-16 | Bloqueio (RF13) | Bloquear outro perfil; tentar duplicar bloqueio ou bloquear a propria conta. | Interacoes previstas pela politica sao restringidas; duplicidade e auto-bloqueio recusados. | API | Passou: bloqueio impede entrada em sessao, duplicidade retorna 409 e auto-bloqueio 400 (30/11/2026) |
+| TC-17 | Responsividade e estados (RNF01, RF14) | Acessar fluxos em desktop/mobile e simular carregamento, sucesso, lista vazia e falha da API. | Layout utilizavel; estados e mensagens compreensiveis, sem depender do console. | UI/E2E | Parcial: smoke manual a 390x844 verificou menu mobile, navegacao e formulario de sessao; estados de falha/lista vazia e todos os fluxos nao foram cobertos (30/11/2026) |
+| TC-18 | Segredos (RNF05) | Inspecionar arquivos versionados e historico com detector de segredos; conferir configuracao local. | Nenhum segredo real versionado; exemplos contem apenas placeholders. | Seguranca | Parcial: busca por padroes de chaves/PEM/URIs Atlas na arvore e historico sem ocorrencias; sem ferramenta dedicada instalada e sem auditoria de todos os formatos (30/11/2026) |
 
 ## Evidencias
 
@@ -63,3 +63,8 @@ Esses resultados sao a linha de base da auditoria, nao evidencias de aprovacao d
 
 - Frontend production build: 
 pm run build - **passou** em 27/11/2026; permanecem tres avisos de budget de CSS.
+
+
+## Execucao de 30/11/2026
+
+Consultar `docs/evidencias/execucao-2026-11-30.md` para comandos, resultados, correcao do POM, ampliacao dos cenarios negativos, smoke mobile e limites da varredura de segredos.

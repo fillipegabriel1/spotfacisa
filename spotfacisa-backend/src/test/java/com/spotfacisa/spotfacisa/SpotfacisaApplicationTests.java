@@ -69,6 +69,13 @@ class SpotfacisaApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.role").value("STUDENT"));
 		org.junit.jupiter.api.Assertions.assertTrue(users.findByEmail(email).orElseThrow().getPasswordHash().startsWith("$2"));
+		mvc.perform(post("/api/v1/auth/login").header("Authorization", "Basic " + Base64.getEncoder().encodeToString((email + ":senha-errada").getBytes(StandardCharsets.UTF_8)))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + email + "\",\"password\":\"senha-errada\"}"))
+				.andExpect(status().isUnauthorized());
+		String unknown = "inexistente-" + UUID.randomUUID() + "@example.org";
+		mvc.perform(post("/api/v1/auth/login").header("Authorization", "Basic " + Base64.getEncoder().encodeToString((unknown + ":" + PASSWORD).getBytes(StandardCharsets.UTF_8)))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + unknown + "\",\"password\":\"" + PASSWORD + "\"}"))
+				.andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -110,6 +117,8 @@ class SpotfacisaApplicationTests {
 				.andExpect(status().isConflict());
 		mvc.perform(post("/api/v1/study-sessions/" + id + "/participants/me").header("Authorization", basic(third)))
 				.andExpect(status().isConflict());
+		mvc.perform(delete("/api/v1/study-sessions/" + id + "/participants/me").header("Authorization", basic(second)))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.participantCount").value(1));
 	}
 
 	@Test
@@ -144,6 +153,8 @@ class SpotfacisaApplicationTests {
 		String organizer = register("Organizador");
 		String body = "{\"title\":\"Roda de conversa\",\"description\":\"Encontro no campus\",\"startsAt\":\"" +
 				Instant.now().plusSeconds(172800) + "\",\"location\":\"Bloco A\"}";
+		mvc.perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isUnauthorized());
 		MvcResult created = mvc.perform(post("/api/v1/events").header("Authorization", basic(organizer))
 				.contentType(MediaType.APPLICATION_JSON).content(body))
 				.andExpect(status().isCreated())
@@ -199,10 +210,16 @@ class SpotfacisaApplicationTests {
 	void blockPreventsJoiningStudySession() throws Exception {
 		String creator = register("Dono da sessao");
 		String blocked = register("Participante bloqueado");
+		mvc.perform(post("/api/v1/users/block").header("Authorization", basic(creator))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + creator + "\"}"))
+				.andExpect(status().isBadRequest());
 		MvcResult block = mvc.perform(post("/api/v1/users/block").header("Authorization", basic(creator))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + blocked + "\"}"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.blockerEmail").doesNotExist()).andReturn();
 		blockIds.add(JsonPath.read(block.getResponse().getContentAsString(), "$.id"));
+		mvc.perform(post("/api/v1/users/block").header("Authorization", basic(creator))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + blocked + "\"}"))
+				.andExpect(status().isConflict());
 		String body = "{\"title\":\"Sessao restrita\",\"startsAt\":\"" + Instant.now().plusSeconds(86400) +
 				"\",\"durationMinutes\":45,\"modality\":\"ONLINE\",\"locationOrLink\":\"https://example.org/sala\",\"capacity\":4}";
 		MvcResult created = mvc.perform(post("/api/v1/study-sessions").header("Authorization", basic(creator))
