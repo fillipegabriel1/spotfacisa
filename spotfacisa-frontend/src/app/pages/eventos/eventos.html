@@ -2,9 +2,9 @@
   <header class="page-heading"><span class="eyebrow">VIDA NO CAMPUS</span><h1>Radar do Campus</h1><p>Descubra encontros, atividades culturais e eventos acadêmicos da comunidade.</p></header>
 
   @if (auth.user()) {
-    <section class="community-panel"><h2>Publicar evento</h2>
+    <section class="community-panel" id="form-criar-evento"><h2>Publicar evento</h2>
       <form (ngSubmit)="criar()" #eventForm="ngForm" class="community-form">
-        <label>Título<input name="title" [(ngModel)]="title" required maxlength="160"></label>
+        <label>Título<input id="input-titulo-evento" name="title" [(ngModel)]="title" required maxlength="160"></label>
         <label>Data e horário<input name="startsAt" type="datetime-local" [(ngModel)]="startsAt" required></label>
         <label>Local<input name="location" [(ngModel)]="location" required maxlength="240"></label>
         <label>Visibilidade<select name="visibility" [(ngModel)]="visibility"><option value="COMMUNITY">Comunidade</option><option value="PUBLIC">Público</option></select></label>
@@ -17,15 +17,42 @@
   @if (erro) { <p class="notice error" role="alert">{{ erro }}</p> }
   @if (sucesso) { <p class="notice success" role="status">{{ sucesso }}</p> }
 
-  <section class="event-section"><h2>Próximos eventos</h2>
-    @if (events.length === 0) { <div class="empty-state"><p>Nenhum evento publicado no momento.</p></div> }
-    <div class="event-grid">
-      @for (event of events; track event.id) {
-        <article class="event-card"><span class="eyebrow">{{ formatarData(event.startsAt) }}</span><h3>{{ event.title }}</h3><p>{{ event.description }}</p><dl><div><dt>Local</dt><dd>{{ event.location }}</dd></div>@if (event.organizerDisplayName) { <div><dt>Organização</dt><dd>{{ event.organizerDisplayName }}</dd></div> }</dl>
-          @if (auth.user()) { <button class="btn-secondary" type="button" (click)="selecionarDenuncia(event)">Denunciar</button> }
-        </article>
-      }
-    </div>
+  <section class="event-section" [attr.aria-busy]="carregandoLista"><h2>Próximos eventos</h2>
+    @if (carregandoLista) {
+      <div class="event-grid" aria-hidden="true">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="skeleton-card">
+            <span class="skeleton-bar short"></span>
+            <span class="skeleton-bar medium"></span>
+            <span class="skeleton-bar tall"></span>
+            <span class="skeleton-bar"></span>
+          </div>
+        }
+      </div>
+      <p class="visually-hidden" role="status">Carregando…</p>
+    } @else if (events.length === 0) {
+      <div class="empty-state">
+        <h3>Nenhum evento publicado no momento</h3>
+        @if (erro) {
+          <p>Não foi possível carregar os eventos. Entre na sua conta e tente de novo.</p>
+          <a class="btn-primary" routerLink="/entrar" [queryParams]="{ returnUrl: '/eventos#form-criar-evento' }">Entrar para publicar um evento</a>
+        } @else if (auth.user()) {
+          <p>Publique o primeiro encontro da comunidade no Radar do Campus.</p>
+          <button class="btn-primary" type="button" (click)="focarCriacao()">Publicar o primeiro evento</button>
+        } @else {
+          <p>Entre na sua conta para publicar o primeiro evento da comunidade.</p>
+          <a class="btn-primary" routerLink="/entrar" [queryParams]="{ returnUrl: '/eventos#form-criar-evento' }">Entrar para publicar um evento</a>
+        }
+      </div>
+    } @else {
+      <div class="event-grid">
+        @for (event of events; track event.id) {
+          <article class="event-card"><span class="eyebrow">{{ formatarData(event.startsAt) }}</span><h3>{{ event.title }}</h3><p>{{ event.description }}</p><dl><div><dt>Local</dt><dd>{{ event.location }}</dd></div>@if (event.organizerDisplayName) { <div><dt>Organização</dt><dd>{{ event.organizerDisplayName }}</dd></div> }</dl>
+            @if (auth.user()) { <button class="btn-secondary" type="button" (click)="selecionarDenuncia(event)">Denunciar</button> }
+          </article>
+        }
+      </div>
+    }
   </section>
 
   @if (targetId) {
