@@ -1,25 +1,47 @@
-<header class="header">
+<header class="header" [class.menu-open]="menuAberto()">
   <div class="header-container">
-    <a routerLink="/" class="logo">
+    <a routerLink="/" class="logo" (click)="fecharMenu()">
       <span class="logo-icon"><img src="assets/spotfacisa-logo.png" alt="Logo Spotfacisa"></span>
       <span class="logo-text">SPOT<span>FACISA</span></span>
     </a>
 
-    <nav class="navigation" aria-label="Navegação principal">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Início</a>
-      <a routerLink="/sessoes" routerLinkActive="active">Study Sessions</a>
-      <a routerLink="/playlists" routerLinkActive="active">Playlists</a>
-      <a routerLink="/eventos" routerLinkActive="active">Radar do Campus</a>
-    </nav>
+    <div class="header-panel" id="header-menu">
+      <nav class="navigation" aria-label="Navegação principal">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="fecharMenu()">Início</a>
+        <a routerLink="/sessoes" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu()">Study Sessions</a>
+        <a routerLink="/playlists" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu()">Playlists</a>
+        <a routerLink="/eventos" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu()">Radar do Campus</a>
+      </nav>
 
-    <div class="header-actions">
+      <div class="header-actions">
+        @if (auth.user(); as user) {
+          <span class="profile panel-avatar" [attr.aria-label]="'Conectado como ' + user.displayName">{{ user.displayName.slice(0, 2).toUpperCase() }}</span>
+          <a class="header-login" routerLink="/perfil" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu()">Meu perfil</a>
+          <button class="header-login" type="button" (click)="auth.logout(); fecharMenu()">Sair</button>
+        } @else {
+          <a class="header-login" routerLink="/entrar" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu()">Entrar</a>
+        }
+      </div>
+    </div>
+
+    <div class="header-mobile-tools">
       @if (auth.user(); as user) {
         <span class="profile" [attr.aria-label]="'Conectado como ' + user.displayName">{{ user.displayName.slice(0, 2).toUpperCase() }}</span>
-        <a class="header-login" routerLink="/perfil">Meu perfil</a>
-        <button class="header-login" type="button" (click)="auth.logout()">Sair</button>
-      } @else {
-        <a class="header-login" routerLink="/entrar">Entrar</a>
       }
+      <button
+        type="button"
+        class="menu-toggle"
+        [attr.aria-expanded]="menuAberto()"
+        aria-controls="header-menu"
+        [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'"
+        (click)="alternarMenu()"
+      >
+        <span class="menu-toggle-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
     </div>
   </div>
 </header>

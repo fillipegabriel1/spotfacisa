@@ -1,10 +1,10 @@
 <main class="community-page">
   <header class="page-heading"><span class="eyebrow">MÚSICA POR CONTEXTO</span><h1>Playlists</h1><p>Compartilhe referências musicais para estudar, ler ou fazer uma pausa. As faixas são links externos.</p></header>
 
-  <section class="community-panel">
+  <section class="community-panel" id="form-criar-playlist">
     <h2>Criar playlist contextual</h2>
     <form (ngSubmit)="criar()" #playlistForm="ngForm" class="community-form">
-      <label>Título<input name="title" [(ngModel)]="title" required maxlength="120"></label>
+      <label>Título<input id="input-titulo-playlist" name="title" [(ngModel)]="title" required maxlength="120"></label>
       <label>Contexto<select name="context" [(ngModel)]="context"><option value="FOCUS">Foco</option><option value="READING">Leitura</option><option value="REVIEW">Revisão</option><option value="BREAK">Intervalo</option><option value="EVENT">Evento</option></select></label>
       <label>Descrição<textarea name="description" [(ngModel)]="description" maxlength="1000" rows="2"></textarea></label>
       <label>Visibilidade<select name="visibility" [(ngModel)]="visibility"><option value="PRIVATE">Privada</option><option value="COMMUNITY">Comunidade</option><option value="PUBLIC">Pública</option></select></label>
@@ -15,18 +15,55 @@
   @if (erro) { <p class="notice error" role="alert">{{ erro }}</p> }
   @if (sucesso) { <p class="notice success" role="status">{{ sucesso }}</p> }
 
-  <section class="playlist-section"><h2>Listas visíveis</h2>
-    @if (playlists.length === 0) { <div class="empty-state"><p>Ainda não há playlists públicas para mostrar. Entre para ver as suas.</p></div> }
-    <div class="playlist-grid">
-      @for (playlist of playlists; track playlist.id) {
-        <article class="playlist-card">
-          <span class="eyebrow">{{ playlist.context }} · {{ playlist.visibility }}</span>
-          <h3>{{ playlist.title }}</h3><p>{{ playlist.description }}</p>
-          <ul>@for (track of playlist.tracks; track track.externalUrl) { <li><a [href]="track.externalUrl" target="_blank" rel="noopener noreferrer">{{ track.title }}{{ track.artist ? ' - ' + track.artist : '' }}</a></li> }</ul>
-          @if (auth.user()) { <button class="btn-secondary" type="button" (click)="selecionar(playlist)">Adicionar link</button> }
-        </article>
-      }
-    </div>
+  <section class="playlist-section" [attr.aria-busy]="carregandoLista"><h2>Listas visíveis</h2>
+    @if (carregandoLista) {
+      <div class="playlist-grid" aria-hidden="true">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="skeleton-card">
+            <span class="skeleton-bar short"></span>
+            <span class="skeleton-bar medium"></span>
+            <span class="skeleton-bar tall"></span>
+            <span class="skeleton-bar"></span>
+          </div>
+        }
+      </div>
+      <p class="visually-hidden" role="status">Carregando…</p>
+    } @else if (playlists.length === 0) {
+      <div class="empty-state">
+        <h3>Nenhuma playlist para mostrar</h3>
+        @if (erro) {
+          <p>Não foi possível carregar as playlists. Entre na sua conta e tente de novo.</p>
+          <a class="btn-primary" routerLink="/entrar" [queryParams]="{ returnUrl: '/playlists#form-criar-playlist' }">Entrar para criar uma playlist</a>
+        } @else if (auth.user()) {
+          <p>Crie a primeira lista contextual para a comunidade.</p>
+          <button class="btn-primary" type="button" (click)="focarCriacao()">Criar a primeira playlist</button>
+        } @else {
+          <p>Ainda não há playlists públicas para mostrar. Entre para criar a sua.</p>
+          <a class="btn-primary" routerLink="/entrar" [queryParams]="{ returnUrl: '/playlists#form-criar-playlist' }">Entrar para criar uma playlist</a>
+        }
+      </div>
+    } @else {
+      <div class="playlist-grid">
+        @for (playlist of playlists; track playlist.id) {
+          <article class="playlist-card">
+            <div class="playlist-card-header">
+              <div class="eq-icon" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </div>
+              <div class="playlist-meta">
+                <span class="context-badge">{{ rotuloContexto(playlist.context) }}</span>
+                <span class="visibility-chip">{{ rotuloVisibilidade(playlist.visibility) }}</span>
+              </div>
+            </div>
+            <h3>{{ playlist.title }}</h3><p>{{ playlist.description }}</p>
+            <ul>@for (track of playlist.tracks; track track.externalUrl) { <li><a [href]="track.externalUrl" target="_blank" rel="noopener noreferrer">{{ track.title }}{{ track.artist ? ' - ' + track.artist : '' }}</a></li> }</ul>
+            @if (auth.user()) { <button class="btn-secondary" type="button" (click)="selecionar(playlist)">Adicionar link</button> }
+          </article>
+        }
+      </div>
+    }
   </section>
 
   @if (selected) {
