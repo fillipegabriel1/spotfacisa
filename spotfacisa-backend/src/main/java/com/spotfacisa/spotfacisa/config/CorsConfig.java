@@ -28,6 +28,7 @@ public class CorsConfig {
                         .allowedMethods(
                                 "GET",
                                 "POST",
+                                "PATCH",
                                 "PUT",
                                 "DELETE",
                                 "OPTIONS"

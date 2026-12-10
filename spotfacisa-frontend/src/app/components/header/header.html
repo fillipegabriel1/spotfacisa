@@ -15,7 +15,7 @@
 
       <div class="header-actions">
         @if (auth.user(); as user) {
-          <span class="profile panel-avatar" [attr.aria-label]="'Conectado como ' + user.displayName">{{ user.displayName.slice(0, 2).toUpperCase() }}</span>
+          <a class="profile profile-link panel-avatar" routerLink="/perfil/visualizar" routerLinkActive="active" ariaCurrentWhenActive="page" [attr.aria-label]="'Ver perfil de ' + user.displayName" (click)="fecharMenu()">{{ user.displayName.slice(0, 2).toUpperCase() }}</a>
           <a class="header-login" routerLink="/perfil" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="fecharMenu()">Meu perfil</a>
           <button class="header-login" type="button" (click)="auth.logout(); fecharMenu()">Sair</button>
         } @else {
@@ -26,7 +26,7 @@
 
     <div class="header-mobile-tools">
       @if (auth.user(); as user) {
-        <span class="profile" [attr.aria-label]="'Conectado como ' + user.displayName">{{ user.displayName.slice(0, 2).toUpperCase() }}</span>
+        <a class="profile profile-link" routerLink="/perfil/visualizar" routerLinkActive="active" ariaCurrentWhenActive="page" [attr.aria-label]="'Ver perfil de ' + user.displayName">{{ user.displayName.slice(0, 2).toUpperCase() }}</a>
       }
       <button
         type="button"

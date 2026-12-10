@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,6 +53,19 @@ class SpotfacisaApplicationTests {
 	@Test
 	void contextLoadsAndProtectsStudySessions() throws Exception {
 		mvc.perform(get("/api/v1/study-sessions")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void corsAllowsProfilePatchPreflightFromLocalFrontend() throws Exception {
+		mvc.perform(options("/api/v1/profiles/me")
+				.header("Origin", "http://localhost:4200")
+				.header("Access-Control-Request-Method", "PATCH")
+				.header("Access-Control-Request-Headers", "authorization,content-type"))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+					.string("Access-Control-Allow-Origin", "http://localhost:4200"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+					.string("Access-Control-Allow-Methods", org.hamcrest.Matchers.containsString("PATCH")));
 	}
 
 	@Test
@@ -146,6 +160,52 @@ class SpotfacisaApplicationTests {
 		mvc.perform(post("/api/v1/playlists/" + id + "/tracks").header("Authorization", basic(owner))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Track\",\"provider\":\"Example\",\"externalUrl\":\"https://example.org/track\"}"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.tracks.length()").value(1));
+	}
+
+	@Test
+	void profileContentEndpointsReturnOnlyTheAuthenticatedUsersCreations() throws Exception {
+		String owner = register("Criador do perfil");
+		String other = register("Outro criador");
+
+		String ownerPlaylistBody = "{\"title\":\"Playlist do perfil\",\"context\":\"FOCUS\",\"visibility\":\"PRIVATE\"}";
+		MvcResult ownerPlaylist = mvc.perform(post("/api/v1/playlists").header("Authorization", basic(owner))
+				.contentType(MediaType.APPLICATION_JSON).content(ownerPlaylistBody)).andExpect(status().isCreated()).andReturn();
+		playlistIds.add(JsonPath.read(ownerPlaylist.getResponse().getContentAsString(), "$.id"));
+		String otherPlaylistBody = "{\"title\":\"Playlist alheia\",\"context\":\"READING\",\"visibility\":\"PUBLIC\"}";
+		MvcResult otherPlaylist = mvc.perform(post("/api/v1/playlists").header("Authorization", basic(other))
+				.contentType(MediaType.APPLICATION_JSON).content(otherPlaylistBody)).andExpect(status().isCreated()).andReturn();
+		playlistIds.add(JsonPath.read(otherPlaylist.getResponse().getContentAsString(), "$.id"));
+		mvc.perform(get("/api/v1/playlists/mine").header("Authorization", basic(owner)))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].title").value("Playlist do perfil"));
+		mvc.perform(get("/api/v1/playlists/mine")).andExpect(status().isUnauthorized());
+
+		String ownerSessionBody = "{\"title\":\"Sessao do perfil\",\"startsAt\":\"" + Instant.now().plusSeconds(86400) +
+				"\",\"durationMinutes\":60,\"modality\":\"ONLINE\",\"locationOrLink\":\"https://example.org/owner\",\"capacity\":5}";
+		MvcResult ownerSession = mvc.perform(post("/api/v1/study-sessions").header("Authorization", basic(owner))
+				.contentType(MediaType.APPLICATION_JSON).content(ownerSessionBody)).andExpect(status().isCreated()).andReturn();
+		sessionIds.add(JsonPath.read(ownerSession.getResponse().getContentAsString(), "$.id"));
+		String otherSessionBody = ownerSessionBody.replace("Sessao do perfil", "Sessao alheia");
+		MvcResult otherSession = mvc.perform(post("/api/v1/study-sessions").header("Authorization", basic(other))
+				.contentType(MediaType.APPLICATION_JSON).content(otherSessionBody)).andExpect(status().isCreated()).andReturn();
+		sessionIds.add(JsonPath.read(otherSession.getResponse().getContentAsString(), "$.id"));
+		mvc.perform(get("/api/v1/study-sessions/mine").header("Authorization", basic(owner)))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].title").value("Sessao do perfil"));
+		mvc.perform(get("/api/v1/study-sessions/mine")).andExpect(status().isUnauthorized());
+
+		String ownerEventBody = "{\"title\":\"Evento do perfil\",\"startsAt\":\"" + Instant.now().plusSeconds(172800) + "\",\"location\":\"Bloco A\"}";
+		MvcResult ownerEvent = mvc.perform(post("/api/v1/events").header("Authorization", basic(owner))
+				.contentType(MediaType.APPLICATION_JSON).content(ownerEventBody)).andExpect(status().isCreated()).andReturn();
+		eventIds.add(JsonPath.read(ownerEvent.getResponse().getContentAsString(), "$.id"));
+		String otherEventBody = ownerEventBody.replace("Evento do perfil", "Evento alheio");
+		MvcResult otherEvent = mvc.perform(post("/api/v1/events").header("Authorization", basic(other))
+				.contentType(MediaType.APPLICATION_JSON).content(otherEventBody)).andExpect(status().isCreated()).andReturn();
+		eventIds.add(JsonPath.read(otherEvent.getResponse().getContentAsString(), "$.id"));
+		mvc.perform(get("/api/v1/events/mine").header("Authorization", basic(owner)))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].title").value("Evento do perfil"));
+		mvc.perform(get("/api/v1/events/mine")).andExpect(status().isUnauthorized());
 	}
 
 	@Test

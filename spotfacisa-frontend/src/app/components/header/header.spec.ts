@@ -26,6 +26,7 @@ describe('Header', () => {
           { path: 'eventos', component: StubPage },
           { path: 'entrar', component: StubPage },
           { path: 'perfil', component: StubPage },
+          { path: 'perfil/visualizar', component: StubPage },
         ]),
         provideHttpClient(),
       ],
@@ -129,5 +130,20 @@ describe('Header', () => {
     expect(fixture.nativeElement.textContent).toContain('Meu perfil');
     expect(fixture.nativeElement.textContent).toContain('Sair');
     expect(fixture.nativeElement.textContent).toContain('AN');
+    const avatarLinks = fixture.nativeElement.querySelectorAll('a.profile-link[href="/perfil/visualizar"]');
+    expect(avatarLinks.length).toBe(2);
+    const editLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector('.header-actions .header-login[href="/perfil"]');
+    expect(editLink?.textContent?.trim()).toBe('Meu perfil');
+  });
+
+  it('should open the profile when the avatar is clicked', async () => {
+    auth.user.set({ id: '1', email: 'a@b.com', role: 'STUDENT', displayName: 'Ana Silva' });
+    fixture.detectChanges();
+
+    const avatar: HTMLAnchorElement = fixture.nativeElement.querySelector('.header-actions .profile-link');
+    avatar.click();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/perfil/visualizar');
   });
 });

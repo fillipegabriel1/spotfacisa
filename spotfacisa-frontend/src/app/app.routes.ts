@@ -8,6 +8,7 @@ import { Sessoes } from './pages/sessoes/sessoes';
 import { Playlists } from './pages/playlists/playlists';
 import { Eventos } from './pages/eventos/eventos';
 import { Perfil } from './pages/perfil/perfil';
+import { PerfilVisualizacao } from './pages/perfil-visualizacao/perfil-visualizacao';
 
 export const routes: Routes = [
   {
@@ -17,6 +18,7 @@ export const routes: Routes = [
   { path: 'sessoes', component: Sessoes },
   { path: 'playlists', component: Playlists },
   { path: 'eventos', component: Eventos },
+  { path: 'perfil/visualizar', component: PerfilVisualizacao },
   { path: 'perfil', component: Perfil },
   {
     path: '',

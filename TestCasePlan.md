@@ -1,7 +1,7 @@
 # Plano e Casos de Teste - Spotfacisa
 
 **Projeto:** Spotfacisa - Projeto Integrador 26.2  
-**Revisao:** 30/11/2026
+**Revisao:** 09/12/2026
 
 **Escopo:** fluxos existentes de artistas e musicas e incrementos prioritarios de conta/perfil, Study Sessions e Conteudo/Campus.  
 **Ambiente:** Angular + TypeScript; API Spring Boot + Java; MongoDB. Os testes automatizados devem usar doubles ou banco isolado, sem depender de credenciais reais do Atlas.
@@ -30,7 +30,7 @@ Verificar os fluxos funcionais e as regras de negocio com foco em validacao, aut
 | TC-05 | Validacao de entrada | Enviar campos obrigatorios ausentes, texto em branco e valores numericos invalidos. | API retorna 400 com erros de campo; nenhum registro invalido e persistido. | API | Parcial: cadastro invalido; demais recursos requerem ampliar cobertura |
 | TC-06 | Cadastro e autenticacao (RF01) | Registrar conta valida e autenticar com credencial correta. | Conta e criada; login HTTP Basic autenticado; hash da senha nao e devolvido. | API/seguranca | Passou em teste de integracao (28/11/2026) |
 | TC-07 | Credenciais invalidas (RF01) | Tentar login com senha incorreta e email inexistente. | Acesso recusado com resposta generica; nenhum dado que permita enumerar contas. | API/seguranca | Passou: senha incorreta e email inexistente retornam 401 (30/11/2026); igualdade detalhada do corpo nao foi assertada |
-| TC-08 | Perfil e privacidade (RF02-RF03, RB01) | Editar perfil; consultar o proprio perfil e consultar como outro usuario campos privados. | Proprietario ve seus dados; outros recebem somente campos autorizados, privados por padrao. | API/seguranca | Passou teste de privacidade padrao (28/11/2026); matriz completa de visibilidade pendente |
+| TC-08 | Perfil e privacidade (RF02-RF03, RB01) | Editar perfil; abrir a visualizacao pelo avatar; conferir dados salvos, playlists/sessoes/eventos criados e acessar a edicao por "Meu perfil"; consultar como outro usuario campos privados. | A visualizacao separa edicao e leitura; proprietario ve os dados e conteudos proprios; outros recebem somente campos autorizados, privados por padrao. | UI/API/seguranca | Passou: componente exibe dados e conteudos em teste frontend; separacao de rotas validada no teste do header; endpoints `/mine` autenticados cobertos por integracao com dois usuarios (09/12/2026). Matriz completa de visibilidade ainda pendente |
 | TC-09 | Afinidades (RF04, RB02) | Configurar interesses compartilhados e consultar sugestoes. | Sugestoes explicam apenas interesses compartilhados; nenhum atributo sensivel e inferido. | API | Bloqueado por funcionalidade ausente |
 | TC-10 | Criar Study Session (RF05-RF06) | Criar sessao com tema, data futura, duracao, modalidade e capacidade validos; consultar detalhes. | Sessao persiste e apresenta vagas e estado corretos. | API | Passou no teste de integracao de participacao (28/11/2026) |
 | TC-11 | Participacao e lotacao (RF07, RB03) | Entrar duas vezes na mesma sessao; tentar ultrapassar capacidade; cancelar participacao. | Duplicidade e excesso recusados atomicamente; cancelamento libera vaga. | Unidade/integracao | Passou: duplicidade e excesso retornam conflito; sair reduz contagem de participantes (30/11/2026). Concorrencia simultanea nao foi simulada |
@@ -68,3 +68,8 @@ pm run build - **passou** em 27/11/2026; permanecem tres avisos de budget de CSS
 ## Execucao de 30/11/2026
 
 Consultar `docs/evidencias/execucao-2026-11-30.md` para comandos, resultados, correcao do POM, ampliacao dos cenarios negativos, smoke mobile e limites da varredura de segredos.
+
+
+## Correcao da falha ao salvar perfil - 09/12/2026
+
+O preflight CORS da atualizacao PATCH /api/v1/profiles/me retornava HTTP 403 porque PATCH nao estava listado em CorsConfig. A configuracao foi corrigida e o caso automatizado foi adicionado. Consulte docs/evidencias/execucao-2026-12-09.md.

@@ -2,4 +2,8 @@ package com.spotfacisa.spotfacisa.playlist;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface PlaylistRepository extends MongoRepository<Playlist, String> {}
+import java.util.List;
+
+public interface PlaylistRepository extends MongoRepository<Playlist, String> {
+    List<Playlist> findByOwnerEmailOrderByCreatedAtDesc(String ownerEmail);
+}
