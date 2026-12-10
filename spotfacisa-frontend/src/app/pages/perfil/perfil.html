@@ -1,6 +1,13 @@
 <main class="profile-page">
   <header class="page-heading"><span class="eyebrow">SUA IDENTIDADE</span><h1>Meu perfil</h1><p>Escolha quais informações você quer compartilhar com a comunidade.</p></header>
-  @if (erro) { <p class="notice error" role="alert">{{ erro }} <a routerLink="/entrar">Entrar</a></p> }
+  @if (carregandoPerfil) { <p class="notice loading" role="status">Carregando perfil…</p> }
+  @if (erro) {
+    <p class="notice error" role="alert">
+      {{ erro }}
+      @if (erroSessao) { <a routerLink="/entrar">Entrar</a> }
+      @if (erroDeCarregamento) { <button type="button" class="retry-button" (click)="carregarPerfil()">Tentar novamente</button> }
+    </p>
+  }
   @if (sucesso) { <p class="notice success" role="status">{{ sucesso }}</p> }
   <form (ngSubmit)="salvar()" #profileForm="ngForm" class="profile-card">
     <label>Nome de exibição<input name="displayName" [(ngModel)]="profile.displayName" required minlength="2" maxlength="80"></label>
@@ -15,6 +22,6 @@
         </label>
       </div>
     }
-    <button class="btn-primary" type="submit" [disabled]="profileForm.invalid || carregando">{{ carregando ? 'Salvando…' : 'Salvar perfil' }}</button>
+    <button class="btn-primary" type="submit" [disabled]="!perfilCarregado || profileForm.invalid || carregando || carregandoPerfil">{{ carregando ? 'Salvando…' : 'Salvar perfil' }}</button>
   </form>
 </main>

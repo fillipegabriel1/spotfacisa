@@ -24,6 +24,8 @@
 .notice { padding:13px 16px; border-radius:10px; }
 .notice.error { color:var(--color-error); background:var(--color-error-bg); }
 .notice.success { color:var(--color-success); background:var(--color-success-bg); }
+.notice.loading { color:var(--text-secondary); background:var(--bg-card-hover); }
+.retry-button { margin-left:12px; border:0; background:transparent; color:inherit; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
 @media(max-width:620px) {
   .profile-page { width:calc(100% - 28px); margin-top:30px; }
   .profile-card { padding:20px; }

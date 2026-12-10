@@ -32,6 +32,7 @@
 .logo:focus-visible,
 .navigation a:focus-visible,
 .header-login:focus-visible,
+.profile-link:focus-visible,
 .menu-toggle:focus-visible {
   outline: 3px solid var(--blue-light);
   outline-offset: 2px;
@@ -143,6 +144,7 @@
   font-size: 12px;
   font-weight: 800;
   box-shadow: 0 0 20px rgba(0, 87, 217, 0.25);
+  text-decoration: none;
 }
 
 .header-mobile-tools {
