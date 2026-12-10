@@ -7,7 +7,7 @@ Aplicacao web para aproximar estudantes da UNIFACISA por interesses, estudo e at
 - Frontend: Angular 21, TypeScript, RxJS.
 - Backend: Java 17 no ambiente atual, Spring Boot 4.1.1, Spring Security, Spring Data MongoDB.
 - Persistencia: MongoDB.
-- Autenticacao: HTTP Basic sem sessao, com senhas armazenadas por BCrypt. Use somente em ambiente local ou atras de HTTPS.
+- Autenticacao: HTTP Basic com senhas armazenadas por BCrypt. O frontend mantem a credencial da sessao no `sessionStorage` para sobreviver a recargas, valida-a com `/api/v1/auth/me` e remove-a no logout ou quando o servidor responde 401/403. O armazenamento dura enquanto a aba estiver aberta; como HTTP Basic e reversivel no navegador, use apenas para desenvolvimento/demonstracao sobre HTTPS e substitua por token ou cookie HttpOnly antes de producao.
 
 ## Requisitos locais
 
@@ -20,7 +20,7 @@ Aplicacao web para aproximar estudantes da UNIFACISA por interesses, estudo e at
 1. Inicie um MongoDB local em `mongodb://localhost:27017` ou defina `MONGODB_URI` e, opcionalmente, `MONGODB_DATABASE` no ambiente do processo backend.
 2. Em `spotfacisa-backend`, execute `.\mvnw.cmd spring-boot:run` no PowerShell.
 3. Em `spotfacisa-frontend`, execute `npm ci` uma vez e depois `npm start`.
-4. Acesse `http://localhost:4200`, crie uma conta e entre. A autenticacao fica apenas na memoria da aba; atualizar a pagina encerra a sessao do frontend.
+4. Acesse `http://localhost:4200`, crie uma conta e entre. A sessao permanece ao atualizar a pagina e e encerrada pelo botao `Sair` ou ao fechar a aba.
 
 O CORS local aceita `http://localhost:4200`. Para outro ambiente, configure `CORS_ALLOWED_ORIGINS` com uma lista separada por virgulas. Deploy requer HTTPS, revisao de CORS, protecao contra abuso e configuracao operacional apropriada.
 
