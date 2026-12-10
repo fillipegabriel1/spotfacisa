@@ -25,7 +25,9 @@ describe('Auth', () => {
 
   it('restores authentication after a page reload and refreshes the user from the API', () => {
     service.login('ana@example.org', 'senha-segura').subscribe();
-    http.expectOne('http://localhost:8080/api/v1/auth/login').flush(user);
+    const login = http.expectOne('http://localhost:8080/api/v1/auth/login');
+    expect(login.request.headers.has('Authorization')).toBe(false);
+    login.flush(user);
 
     const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? '{}');
     expect(saved.authorization).toMatch(/^Basic /);
@@ -59,5 +61,15 @@ describe('Auth', () => {
     expect(service.user()).toBeNull();
     expect(service.authorizationHeader()).toBeNull();
     expect(sessionStorage.getItem(storageKey)).toBeNull();
+  });
+
+  it('does not attach a previous session to a new registration request', () => {
+    service.login('ana@example.org', 'senha-segura').subscribe();
+    http.expectOne('http://localhost:8080/api/v1/auth/login').flush(user);
+
+    service.register('nova@example.org', 'senha-segura', 'Nova').subscribe();
+    const registration = http.expectOne('http://localhost:8080/api/v1/auth/register');
+    expect(registration.request.headers.has('Authorization')).toBe(false);
+    registration.flush({ ...user, email: 'nova@example.org' });
   });
 });

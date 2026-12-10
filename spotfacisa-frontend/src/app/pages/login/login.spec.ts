@@ -22,19 +22,32 @@ describe('Login', () => {
     fixture.detectChanges();
   });
 
-  it('shows an actionable error and re-enables login after invalid credentials', () => {
-    fixture.componentInstance.email = 'nao-existe@example.org';
+  it('identifies a wrong password and re-enables login', () => {
+    fixture.componentInstance.email = 'ana@example.org';
     fixture.componentInstance.password = 'senha-errada';
 
     fixture.componentInstance.enviar();
     fixture.detectChanges();
 
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain('E-mail ou senha incorretos');
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain('crie uma conta');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('A senha está incorreta');
     expect(page.querySelector('button[type="submit"]')?.textContent).toContain('Entrar');
     expect(page.querySelector('button[type="submit"]')?.textContent).not.toContain('Aguarde');
     expect(fixture.componentInstance.carregando).toBe(false);
+  });
+
+  it('asks the user to create an account when the email is not registered', () => {
+    auth.login.mockReturnValue(throwError(() => ({ status: 404 })));
+    fixture.componentInstance.email = 'nova@example.org';
+    fixture.componentInstance.password = 'senha-qualquer';
+
+    fixture.componentInstance.enviar();
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Não encontramos uma conta');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Crie uma conta');
+    expect(page.querySelector('.text-button')?.textContent).toContain('Criar uma conta');
   });
 
   it('explains that the account already exists when registration returns a conflict', () => {
@@ -46,7 +59,9 @@ describe('Login', () => {
     fixture.componentInstance.enviar();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('já possui uma conta');
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('já possui uma conta');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Já tenho uma conta');
     expect(fixture.componentInstance.carregando).toBe(false);
   });
 });
