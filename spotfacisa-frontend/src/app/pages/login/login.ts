@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -21,6 +21,7 @@ export class Login {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   alternarModo(): void {
     this.criandoConta = !this.criandoConta;
@@ -35,11 +36,13 @@ export class Login {
     const entrar = () => this.auth.login(this.email, this.password).subscribe({
       next: () => {
         this.carregando = false;
+        this.changeDetector.markForCheck();
         void this.router.navigateByUrl(this.destinoAposLogin());
       },
       error: () => {
         this.carregando = false;
-        this.erro = 'Não foi possível entrar. Confira seus dados e tente novamente.';
+        this.erro = 'E-mail ou senha incorretos. Confira os dados e tente novamente, ou crie uma conta se ainda não tiver cadastro.';
+        this.changeDetector.markForCheck();
       },
     });
 
@@ -47,6 +50,7 @@ export class Login {
       this.auth.register(this.email, this.password, this.displayName).subscribe({
         next: () => {
           this.mensagem = 'Conta criada. Entrando…';
+          this.changeDetector.markForCheck();
           entrar();
         },
         error: (error) => {
@@ -54,6 +58,7 @@ export class Login {
           this.erro = error.status === 409
             ? 'Este e-mail já possui uma conta.'
             : 'Não foi possível criar sua conta. Confira os campos.';
+          this.changeDetector.markForCheck();
         },
       });
       return;
