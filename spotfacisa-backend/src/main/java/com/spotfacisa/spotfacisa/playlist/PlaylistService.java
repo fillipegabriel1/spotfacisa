@@ -19,6 +19,10 @@ public class PlaylistService {
                 .toList();
     }
 
+    public List<Playlist> listMine(String owner) {
+        return playlists.findByOwnerEmailOrderByCreatedAtDesc(owner);
+    }
+
     public Playlist get(String id, String viewer) {
         Playlist playlist = playlists.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Playlist nao encontrada."));
         if (!"PUBLIC".equals(playlist.getVisibility()) &&

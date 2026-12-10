@@ -24,6 +24,7 @@ public class CampusEventController {
     private final CampusEventService service;
     public CampusEventController(CampusEventService service) { this.service = service; }
     @GetMapping public List<CampusEvent> list(Authentication authentication) { return service.list(authentication == null ? null : authentication.getName()); }
+    @GetMapping("/mine") public List<CampusEvent> mine(Authentication authentication) { return service.listMine(authentication.getName()); }
     @GetMapping("/{id}") public CampusEvent get(@PathVariable String id, Authentication authentication) { return service.get(id, authentication == null ? null : authentication.getName()); }
     @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public CampusEvent create(@Valid @RequestBody CreateRequest request, Authentication authentication) {

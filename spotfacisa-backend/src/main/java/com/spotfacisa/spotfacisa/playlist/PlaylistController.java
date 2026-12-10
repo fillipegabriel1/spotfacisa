@@ -25,6 +25,9 @@ public class PlaylistController {
     @GetMapping
     public List<Playlist> list(Authentication authentication) { return service.list(authentication == null ? null : authentication.getName()); }
 
+    @GetMapping("/mine")
+    public List<Playlist> mine(Authentication authentication) { return service.listMine(authentication.getName()); }
+
     @GetMapping("/{id}")
     public Playlist get(@PathVariable String id, Authentication authentication) { return service.get(id, authentication == null ? null : authentication.getName()); }
 

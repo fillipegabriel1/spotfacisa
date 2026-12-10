@@ -31,6 +31,12 @@ public class StudySessionController {
     @GetMapping
     public List<SessionView> list(Authentication authentication) { return service.list().stream().map(session -> view(session, authentication.getName())).toList(); }
 
+    @GetMapping("/mine")
+    public List<SessionView> mine(Authentication authentication) {
+        return service.listCreatedBy(authentication.getName()).stream()
+                .map(session -> view(session, authentication.getName())).toList();
+    }
+
     @GetMapping("/{id}")
     public SessionView get(@PathVariable String id, Authentication authentication) { return view(service.get(id), authentication.getName()); }
 

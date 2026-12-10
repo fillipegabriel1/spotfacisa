@@ -1,0 +1,38 @@
+.profile-view-page { width:min(1120px,calc(100% - 40px)); margin:42px auto 90px; color:var(--text-primary); }
+.profile-hero { display:flex; align-items:center; gap:24px; padding:34px; border:1px solid var(--border); border-radius:22px; background:radial-gradient(circle at 5% 0%,rgba(47,128,255,.3),transparent 42%),linear-gradient(125deg,#111b30,#0b1020 75%); }
+.profile-avatar { width:112px; height:112px; flex:0 0 112px; display:grid; place-items:center; border:3px solid rgba(255,255,255,.18); border-radius:50%; background:var(--gradient-primary); box-shadow:0 12px 36px rgba(0,87,217,.3); font-size:2.1rem; font-weight:850; }
+.profile-heading { min-width:0; flex:1; }
+.eyebrow { color:var(--blue-bright); font-size:.72rem; font-weight:800; letter-spacing:.13em; }
+.profile-heading h1 { margin:8px 0 4px; overflow-wrap:anywhere; font-size:clamp(2rem,5vw,3.2rem); line-height:1.05; }
+.profile-heading p { margin:0; color:var(--text-secondary); }
+.edit-profile,.section-heading>a,.empty-card>a { color:#9cc6ff; font-weight:700; text-decoration:none; }
+.edit-profile { padding:11px 16px; border:1px solid var(--border-light); border-radius:10px; white-space:nowrap; }
+.edit-profile:hover,.section-heading>a:hover,.empty-card>a:hover { color:#fff; }
+.profile-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0 42px; }
+.profile-stats div { display:grid; gap:3px; padding:16px 20px; border:1px solid var(--border); border-radius:14px; background:var(--bg-card); }
+.profile-stats strong { font-size:1.45rem; }
+.profile-stats span,.detail-card>span,.detail-card small,.content-kicker,.content-count { color:var(--text-secondary); font-size:.86rem; }
+.profile-section { margin-top:38px; }
+.section-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.section-heading h2 { margin:5px 0 0; font-size:1.55rem; }
+.profile-details,.content-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.detail-card,.content-card,.empty-card,.profile-notice { padding:18px; border:1px solid var(--border); border-radius:14px; background:var(--bg-card); }
+.detail-card { display:grid; gap:8px; min-width:0; }
+.detail-card strong,.content-card h3 { overflow-wrap:anywhere; }
+.detail-card small { width:max-content; padding:4px 8px; border-radius:999px; background:var(--bg-card-hover); }
+.content-card { min-width:0; }
+.content-kicker { display:block; color:var(--blue-bright); font-weight:700; }
+.content-card h3 { margin:12px 0 7px; font-size:1.12rem; }
+.content-card p { margin:0 0 12px; color:var(--text-secondary); line-height:1.5; }
+.content-count { display:block; margin-top:12px; }
+.content-card ul { display:grid; gap:7px; max-height:160px; margin:14px 0 0; padding:0; overflow:auto; list-style:none; }
+.content-card li a { color:#d9e9ff; text-decoration:none; }
+.content-card li a:hover { text-decoration:underline; }
+.empty-card { display:flex; align-items:center; justify-content:space-between; gap:14px; color:var(--text-secondary); }
+.empty-card p { margin:0; }
+.profile-notice { margin-bottom:18px; color:var(--text-secondary); }
+.profile-notice.error { color:var(--color-error); background:var(--color-error-bg); }
+.profile-notice p { margin:0 0 12px; }
+.btn-primary { display:inline-flex; padding:10px 14px; border-radius:9px; background:var(--gradient-primary); color:white; font-weight:700; text-decoration:none; }
+@media(max-width:760px) { .profile-hero { align-items:flex-start; flex-wrap:wrap; padding:24px; } .profile-avatar { width:82px; height:82px; flex-basis:82px; font-size:1.6rem; } .profile-heading { flex-basis:calc(100% - 106px); } .edit-profile { margin-left:106px; } .profile-details,.content-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .profile-view-page { width:calc(100% - 28px); margin-top:24px; } .profile-hero { gap:16px; padding:20px; } .profile-avatar { width:66px; height:66px; flex-basis:66px; font-size:1.35rem; } .profile-heading { flex-basis:calc(100% - 82px); } .profile-heading h1 { font-size:1.8rem; } .edit-profile { margin-left:82px; } .profile-stats { gap:8px; } .profile-stats div { padding:12px; } .profile-details,.content-grid { grid-template-columns:1fr; } .section-heading { align-items:flex-start; } .empty-card { align-items:flex-start; flex-direction:column; } }

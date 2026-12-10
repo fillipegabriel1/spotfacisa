@@ -36,6 +36,10 @@ public class StudySessionService {
         return sessions.findByStatusAndStartsAtAfterOrderByStartsAtAsc("OPEN", Instant.now());
     }
 
+    public List<StudySession> listCreatedBy(String email) {
+        return sessions.findByCreatorEmailOrderByStartsAtAsc(email);
+    }
+
     public StudySession get(String id) {
         return sessions.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Study Session nao encontrada."));
     }

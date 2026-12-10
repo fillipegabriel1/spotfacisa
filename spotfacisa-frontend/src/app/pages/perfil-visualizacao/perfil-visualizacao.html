@@ -1,0 +1,87 @@
+<main class="profile-view-page">
+  @if (carregando) { <p class="profile-notice" role="status">Carregando seu perfil…</p> }
+  @if (erro) {
+    <section class="profile-notice error" role="alert">
+      <p>{{ erro }}</p>
+      @if (exigeLogin) { <a class="btn-primary" routerLink="/entrar" [queryParams]="{ returnUrl: '/perfil/visualizar' }">Entrar</a> }
+    </section>
+  }
+
+  @if (profile; as userProfile) {
+    <header class="profile-hero">
+      <div class="profile-avatar" aria-hidden="true">{{ initials }}</div>
+      <div class="profile-heading">
+        <span class="eyebrow">SEU ESPAÇO NO SPOTFACISA</span>
+        <h1>{{ userProfile.displayName }}</h1>
+        <p>{{ userProfile.course || 'Estudante da UNIFACISA' }}@if (userProfile.period) { <span> · {{ userProfile.period }}º período</span> }</p>
+      </div>
+      <a class="edit-profile" routerLink="/perfil">Editar perfil</a>
+    </header>
+
+    <section class="profile-stats" aria-label="Resumo do perfil">
+      <div><strong>{{ playlists.length }}</strong><span>Playlists</span></div>
+      <div><strong>{{ sessions.length }}</strong><span>Sessões criadas</span></div>
+      <div><strong>{{ events.length }}</strong><span>Eventos</span></div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="about-title">
+      <div class="section-heading"><div><span class="eyebrow">SOBRE VOCÊ</span><h2 id="about-title">Informações do perfil</h2></div><a routerLink="/perfil">Editar informações</a></div>
+      @if (dadosPerfil.length) {
+        <div class="profile-details">
+          @for (field of dadosPerfil; track field.label) {
+            <article class="detail-card"><span>{{ field.label }}</span><strong>{{ field.value }}</strong><small>{{ field.visibility }}</small></article>
+          }
+        </div>
+      } @else {
+        <div class="empty-card"><p>Adicione curso, interesses e disponibilidade para completar seu perfil.</p><a routerLink="/perfil">Completar perfil</a></div>
+      }
+    </section>
+
+    <section class="profile-section" aria-labelledby="playlists-title">
+      <div class="section-heading"><div><span class="eyebrow">SUA CURADORIA</span><h2 id="playlists-title">Playlists criadas</h2></div><a routerLink="/playlists">Explorar playlists</a></div>
+      @if (playlists.length) {
+        <div class="content-grid">
+          @for (playlist of playlists; track playlist.id) {
+            <article class="content-card playlist-card">
+              <span class="content-kicker">{{ rotuloContexto(playlist.context) }} · {{ rotuloVisibilidade(playlist.visibility) }}</span>
+              <h3>{{ playlist.title }}</h3>
+              @if (playlist.description) { <p>{{ playlist.description }}</p> }
+              <span class="content-count">{{ playlist.tracks.length }} faixas</span>
+              @if (playlist.tracks.length) {
+                <ul>@for (track of playlist.tracks; track track.externalUrl) { <li><a [href]="track.externalUrl" target="_blank" rel="noopener noreferrer">{{ track.title }}@if (track.artist) { <span> · {{ track.artist }}</span> }</a></li> }</ul>
+              }
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="empty-card"><p>Suas playlists vão aparecer aqui quando você criar uma.</p><a routerLink="/playlists">Criar playlist</a></div>
+      }
+    </section>
+
+    <section class="profile-section" aria-labelledby="sessions-title">
+      <div class="section-heading"><div><span class="eyebrow">COMUNIDADE E ESTUDO</span><h2 id="sessions-title">Sessões que você criou</h2></div><a routerLink="/sessoes">Ver sessões</a></div>
+      @if (sessions.length) {
+        <div class="content-grid">
+          @for (session of sessions; track session.id) {
+            <article class="content-card"><span class="content-kicker">{{ rotuloStatus(session.status) }} · {{ session.modality === 'ONLINE' ? 'Online' : 'Presencial' }}</span><h3>{{ session.title }}</h3><p>{{ formatarData(session.startsAt) }}</p><span class="content-count">{{ session.participantCount }} / {{ session.capacity }} participantes</span></article>
+          }
+        </div>
+      } @else {
+        <div class="empty-card"><p>As sessões de estudo organizadas por você aparecerão aqui.</p><a routerLink="/sessoes">Criar sessão</a></div>
+      }
+    </section>
+
+    <section class="profile-section" aria-labelledby="events-title">
+      <div class="section-heading"><div><span class="eyebrow">RADAR DO CAMPUS</span><h2 id="events-title">Eventos que você publicou</h2></div><a routerLink="/eventos">Ver eventos</a></div>
+      @if (events.length) {
+        <div class="content-grid">
+          @for (event of events; track event.id) {
+            <article class="content-card"><span class="content-kicker">{{ rotuloStatus(event.status ?? 'PUBLISHED') }} · {{ rotuloVisibilidade(event.visibility) }}</span><h3>{{ event.title }}</h3><p>{{ formatarData(event.startsAt) }}</p><span class="content-count">{{ event.location }}</span></article>
+          }
+        </div>
+      } @else {
+        <div class="empty-card"><p>Os eventos publicados por você aparecerão aqui.</p><a routerLink="/eventos">Publicar evento</a></div>
+      }
+    </section>
+  }
+</main>

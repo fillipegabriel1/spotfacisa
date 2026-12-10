@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface CampusEventRepository extends MongoRepository<CampusEvent, String> {
     List<CampusEvent> findByStatusAndStartsAtAfterOrderByStartsAtAsc(String status, Instant after);
+    List<CampusEvent> findByOrganizerEmailOrderByStartsAtDesc(String organizerEmail);
 }

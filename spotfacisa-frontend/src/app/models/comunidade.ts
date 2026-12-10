@@ -38,6 +38,7 @@ export interface CampusEvent {
   rules?: string;
   organizerDisplayName?: string;
   visibility: 'COMMUNITY' | 'PUBLIC';
+  status?: string;
 }
 
 export type ProfileVisibility = 'PRIVATE' | 'COMMUNITY' | 'PUBLIC';

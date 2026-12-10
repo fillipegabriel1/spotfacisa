@@ -15,6 +15,7 @@ public class CampusEventService {
 
     public List<CampusEvent> list(String viewer) { return events.findByStatusAndStartsAtAfterOrderByStartsAtAsc("PUBLISHED", Instant.now()).stream()
             .filter(event -> "PUBLIC".equals(event.getVisibility()) || viewer != null).toList(); }
+    public List<CampusEvent> listMine(String organizer) { return events.findByOrganizerEmailOrderByStartsAtDesc(organizer); }
     public CampusEvent get(String id, String viewer) { return events.findById(id)
             .filter(e -> "PUBLISHED".equals(e.getStatus()))
             .filter(e -> "PUBLIC".equals(e.getVisibility()) || viewer != null)

@@ -90,6 +90,10 @@ export class Api {
     return this.http.get<StudySession[]>(`${this.v1Url}/study-sessions`);
   }
 
+  minhasStudySessions(): Observable<StudySession[]> {
+    return this.http.get<StudySession[]>(`${this.v1Url}/study-sessions/mine`);
+  }
+
   criarStudySession(session: Omit<StudySession, 'id' | 'participantCount' | 'status' | 'isParticipant' | 'isCreator'>): Observable<StudySession> {
     return this.http.post<StudySession>(`${this.v1Url}/study-sessions`, session);
   }
@@ -110,6 +114,10 @@ export class Api {
     return this.http.get<Playlist[]>(`${this.v1Url}/playlists`);
   }
 
+  minhasPlaylists(): Observable<Playlist[]> {
+    return this.http.get<Playlist[]>(`${this.v1Url}/playlists/mine`);
+  }
+
   criarPlaylist(playlist: Pick<Playlist, 'title' | 'context' | 'description' | 'visibility'>): Observable<Playlist> {
     return this.http.post<Playlist>(`${this.v1Url}/playlists`, playlist);
   }
@@ -120,6 +128,10 @@ export class Api {
 
   listarEventos(): Observable<CampusEvent[]> {
     return this.http.get<CampusEvent[]>(`${this.v1Url}/events`);
+  }
+
+  meusEventos(): Observable<CampusEvent[]> {
+    return this.http.get<CampusEvent[]>(`${this.v1Url}/events/mine`);
   }
 
   criarEvento(event: Omit<CampusEvent, 'id' | 'organizerDisplayName'>): Observable<CampusEvent> {
