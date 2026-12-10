@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,6 +53,19 @@ class SpotfacisaApplicationTests {
 	@Test
 	void contextLoadsAndProtectsStudySessions() throws Exception {
 		mvc.perform(get("/api/v1/study-sessions")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void corsAllowsProfilePatchPreflightFromLocalFrontend() throws Exception {
+		mvc.perform(options("/api/v1/profiles/me")
+				.header("Origin", "http://localhost:4200")
+				.header("Access-Control-Request-Method", "PATCH")
+				.header("Access-Control-Request-Headers", "authorization,content-type"))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+					.string("Access-Control-Allow-Origin", "http://localhost:4200"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+					.string("Access-Control-Allow-Methods", org.hamcrest.Matchers.containsString("PATCH")));
 	}
 
 	@Test
