@@ -42,4 +42,8 @@ public class AuthService {
         return users.findByEmail(email.toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil nao encontrado."));
     }
+
+    public boolean existsByEmail(String email) {
+        return users.existsByEmail(email.trim().toLowerCase(Locale.ROOT));
+    }
 }

@@ -77,19 +77,22 @@ class SpotfacisaApplicationTests {
 				.andExpect(jsonPath("$.email").value(email))
 				.andExpect(jsonPath("$.passwordHash").doesNotExist());
 
-		mvc.perform(post("/api/v1/auth/login").header("Authorization", basic(email))
+		mvc.perform(post("/api/v1/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.role").value("STUDENT"));
 		org.junit.jupiter.api.Assertions.assertTrue(users.findByEmail(email).orElseThrow().getPasswordHash().startsWith("$2"));
-		mvc.perform(post("/api/v1/auth/login").header("Authorization", "Basic " + Base64.getEncoder().encodeToString((email + ":senha-errada").getBytes(StandardCharsets.UTF_8)))
+		mvc.perform(post("/api/v1/auth/login")
 				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + email + "\",\"password\":\"senha-errada\"}"))
 				.andExpect(status().isUnauthorized());
 		String unknown = "inexistente-" + UUID.randomUUID() + "@example.org";
-		mvc.perform(post("/api/v1/auth/login").header("Authorization", "Basic " + Base64.getEncoder().encodeToString((unknown + ":" + PASSWORD).getBytes(StandardCharsets.UTF_8)))
+		mvc.perform(post("/api/v1/auth/login")
 				.contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"" + unknown + "\",\"password\":\"" + PASSWORD + "\"}"))
-				.andExpect(status().isUnauthorized());
+				.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"displayName\":\"Teste Spotfacisa\"}"))
+				.andExpect(status().isConflict());
 	}
 
 	@Test
@@ -145,14 +148,16 @@ class SpotfacisaApplicationTests {
 	@Test
 	void playlistUsesExternalHttpsLinksAndKeepsPrivateListsHidden() throws Exception {
 		String owner = register("Playlist owner");
-		String body = "{\"title\":\"Foco\",\"context\":\"FOCUS\",\"description\":\"Faixas para estudar\",\"visibility\":\"PRIVATE\"}";
+		String privateTitle = "Privada " + UUID.randomUUID();
+		String body = "{\"title\":\"" + privateTitle + "\",\"context\":\"FOCUS\",\"description\":\"Faixas para estudar\",\"visibility\":\"PRIVATE\"}";
 		MvcResult created = mvc.perform(post("/api/v1/playlists").header("Authorization", basic(owner))
 				.contentType(MediaType.APPLICATION_JSON).content(body))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.ownerEmail").doesNotExist()).andReturn();
 		String id = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
 		playlistIds.add(id);
 
-		mvc.perform(get("/api/v1/playlists")).andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+		mvc.perform(get("/api/v1/playlists")).andExpect(status().isOk())
+				.andExpect(jsonPath("$[?(@.id == '" + id + "')]").isEmpty());
 		mvc.perform(get("/api/v1/playlists/" + id)).andExpect(status().isNotFound());
 		mvc.perform(post("/api/v1/playlists/" + id + "/tracks").header("Authorization", basic(owner))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Track\",\"externalUrl\":\"javascript:alert(1)\"}"))

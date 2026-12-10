@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -40,9 +42,17 @@ public class AuthController {
 
     @PostMapping("/login")
     public UserView login(@Valid @RequestBody LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email().trim().toLowerCase(), request.password()));
-        return UserView.from(authService.findByEmail(authentication.getName()));
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (!authService.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND");
+        }
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, request.password()));
+            return UserView.from(authService.findByEmail(authentication.getName()));
+        } catch (BadCredentialsException exception) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "INVALID_PASSWORD");
+        }
     }
 
     @GetMapping("/me")

@@ -26,9 +26,7 @@ export class Auth {
 
   login(email: string, password: string) {
     const authorization = `Basic ${this.base64Utf8(`${email.trim().toLowerCase()}:${password}`)}`;
-    return this.http.post<AuthUser>(`${this.apiUrl}/login`, { email, password }, {
-      headers: new HttpHeaders({ Authorization: authorization }),
-    }).pipe(tap((user) => {
+    return this.http.post<AuthUser>(`${this.apiUrl}/login`, { email, password }).pipe(tap((user) => {
       this.authorization = authorization;
       this.user.set(user);
       this.persistSession(user);

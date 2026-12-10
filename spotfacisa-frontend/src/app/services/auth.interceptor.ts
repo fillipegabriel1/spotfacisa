@@ -3,7 +3,9 @@ import { inject } from '@angular/core';
 import { Auth } from './auth';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  if (request.headers.has('Authorization')) {
+  const isAuthRequest = request.url.startsWith('http://localhost:8080/api/v1/auth/login')
+    || request.url.startsWith('http://localhost:8080/api/v1/auth/register');
+  if (isAuthRequest || request.headers.has('Authorization')) {
     return next(request);
   }
 

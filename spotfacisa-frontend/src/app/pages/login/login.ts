@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -21,6 +21,7 @@ export class Login {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   alternarModo(): void {
     this.criandoConta = !this.criandoConta;
@@ -35,11 +36,21 @@ export class Login {
     const entrar = () => this.auth.login(this.email, this.password).subscribe({
       next: () => {
         this.carregando = false;
+        this.changeDetector.markForCheck();
         void this.router.navigateByUrl(this.destinoAposLogin());
       },
-      error: () => {
+      error: (error: { status?: number }) => {
         this.carregando = false;
-        this.erro = 'Não foi possível entrar. Confira seus dados e tente novamente.';
+        if (error.status === 404) {
+          this.erro = 'Não encontramos uma conta com este e-mail. Crie uma conta para começar.';
+        } else if (error.status === 401) {
+          this.erro = 'A senha está incorreta. Confira e tente novamente.';
+        } else if (error.status === 0) {
+          this.erro = 'Não foi possível conectar ao Spotfacisa. Verifique se o servidor está ativo e tente novamente.';
+        } else {
+          this.erro = 'Não foi possível entrar agora. Confira os dados e tente novamente.';
+        }
+        this.changeDetector.markForCheck();
       },
     });
 
@@ -47,13 +58,17 @@ export class Login {
       this.auth.register(this.email, this.password, this.displayName).subscribe({
         next: () => {
           this.mensagem = 'Conta criada. Entrando…';
+          this.changeDetector.markForCheck();
           entrar();
         },
         error: (error) => {
           this.carregando = false;
           this.erro = error.status === 409
-            ? 'Este e-mail já possui uma conta.'
-            : 'Não foi possível criar sua conta. Confira os campos.';
+            ? 'Este e-mail já possui uma conta. Clique em “Já tenho uma conta” para entrar.'
+            : error.status === 400
+              ? 'Confira os campos. O nome e o e-mail são obrigatórios e a senha deve ter pelo menos 10 caracteres.'
+              : 'Não foi possível criar sua conta agora. Tente novamente.';
+          this.changeDetector.markForCheck();
         },
       });
       return;
