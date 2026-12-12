@@ -2,6 +2,8 @@
 
 Aplicacao web para aproximar estudantes da UNIFACISA por interesses, estudo e atividades do campus. Referencias e musicas comerciais sao tratadas por links externos; o projeto nao hospeda catalogo de streaming.
 
+# Grupo: Fillipe Gabriel Barreto De Lucena e João Vitor da Silva Oliveira
+
 ## Stack atual
 
 - Frontend: Angular 21, TypeScript, RxJS.
