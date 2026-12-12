@@ -53,3 +53,4 @@ Nao execute essa alteracao em producao sem processo administrativo, auditoria e 
 - Casos e criterios: [`TestCasePlan.md`](TestCasePlan.md).
 - Evidencias: `docs/evidencias/`.
 - Registro de uso de IA: `output/pdf/Registro_de_Utilização_da_IA.pdf`.
+- Guia visual e etapas do sistema: [DOCX](docs/guia-visual/Guia_Visual_e_Etapas_do_Spotfacisa.docx) e [PDF](docs/guia-visual/Guia_Visual_e_Etapas_do_Spotfacisa.pdf). Capturas em docs/guia-visual/imagens.
